@@ -8,7 +8,10 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const SQL_SALES_EXECUTIVES = `
 SELECT LedgerName, LedgerID
 FROM LedgerMaster
-WHERE Designation = @designation
+-- Trim both sides: SQL Server's = ignores trailing spaces but not leading ones, so a
+-- ledger keyed ' Sales Executive' (invisible in a grid, easy to paste in) silently
+-- dropped off the login list and, with it, out of quote-save authorization.
+WHERE LTRIM(RTRIM(ISNULL(Designation, ''))) = @designation
 ORDER BY LedgerName
 `;
 
